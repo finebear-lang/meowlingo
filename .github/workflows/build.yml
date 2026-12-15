@@ -1,0 +1,85 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # 不用 android-actions/setup-android：新版 runner 镜像里的 sdkmanager 16
+      # 已经删掉了 `tools` 包，那个 action 会直接失败。这里直接调 sdkmanager。
+      - name: Install Android SDK packages
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      # verifyPaparazziDebug 依赖 testDebugUnitTest：这一步同时跑 9 个逻辑单测和 12 个截图回归
+      - name: Unit tests and screenshot regression
+        run: ./gradlew :app:verifyPaparazziDebug --no-daemon --stacktrace
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: 守门：APK 不得申请 INTERNET 权限
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | head -1)
+          echo "--- permissions ---"
+          "$AAPT2" dump badging "$APK" | grep "uses-permission" || true
+          if "$AAPT2" dump badging "$APK" | grep -q "android.permission.INTERNET"; then
+            echo "::error::APK 申请了 INTERNET 权限，违反项目前提"
+            exit 1
+          fi
+          echo "OK: 没有 INTERNET 权限"
+
+      # 本机/CI 没有发布密钥时，release 会退回 debug 签名。把这种产物改名，
+      # 避免有人从 Actions 下载后误当正式包分发。
+      - name: Check release signature
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if OUT=$("$BT/apksigner" verify --print-certs "$APK" 2>&1); then
+            CERT=$(echo "$OUT" | grep "certificate DN" | head -1)
+            echo "signer: $CERT"
+            if echo "$CERT" | grep -q "CN=Android Debug"; then
+              NEW="${APK%.apk}-DEBUG-SIGNED.apk"
+              mv "$APK" "$NEW"
+              echo "::warning::release APK 是 debug 签名（CI 没有发布密钥），已改名为 $(basename "$NEW")"
+              { echo "### :warning: 这个产物是 **debug 签名**，不能当正式包分发"
+                echo "已重命名为 \`$(basename "$NEW")\`。正式包请在本机用发布密钥构建后手动签名。"; } >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "### :white_check_mark: 发布密钥签名" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            NEW="${APK%.apk}-UNSIGNED.apk"
+            mv "$APK" "$NEW"
+            echo "::warning::release APK 未签名，已改名 $(basename "$NEW")"
+            { echo "### :warning: 这个产物**未签名**，不能当正式包分发"
+              echo "已重命名为 \`$(basename "$NEW")\`。"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowlingo-apk
+          path: app/build/outputs/apk/release/*.apk
