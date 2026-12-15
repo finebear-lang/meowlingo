@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>喵译 MeowLingo · 截图</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 85% 0%, #102b3a 0, #060a11 42%, #03060b 100%);
+    color: #eaf6ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 20px 56px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 48px); letter-spacing: -0.5px; }
+  .subtitle { margin: 6px 0 0; color: #8497ad; }
+  nav { display: flex; flex-wrap: wrap; gap: 10px; }
+  nav a, .btn {
+    color: #5be7eb; text-decoration: none; border: 1px solid #264055;
+    border-radius: 999px; padding: 8px 14px; font-size: 14px; background: #0b121d;
+  }
+  nav a:hover { border-color: #5be7eb; }
+  .note, .disclaimer {
+    margin-top: 22px; padding: 14px 16px; border-radius: 14px;
+    border: 1px solid #1c2b3b; background: rgba(11, 18, 29, 0.85); color: #8497ad; font-size: 14px;
+  }
+  .disclaimer { border-color: rgba(255, 198, 90, 0.35); background: rgba(16, 14, 9, 0.85); color: #d7c7a2; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px; margin-top: 28px; align-items: start;
+  }
+  figure { margin: 0; padding: 12px; border: 1px solid #1c2b3b; border-radius: 18px; background: rgba(11, 18, 29, 0.9); }
+  figure img { display: block; width: 100%; height: auto; border-radius: 12px; background: #03060b; }
+  figcaption { margin-top: 10px; color: #8497ad; font-size: 14px; text-align: center; }
+  .rule { height: 1px; margin: 26px 0 0; background: linear-gradient(90deg, #5be7eb, #1c2b3b 55%, transparent); opacity: .6; }
+  footer { margin-top: 30px; color: #56677c; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>喵译 MeowLingo</h1>
+      <p class="subtitle">拍一段猫的视频，在本机分析叫声、表情和嘴型，给出娱乐向“翻译”。</p>
+    </div>
+    <nav>
+      <a href="https://github.com/finebear-lang/meowlingo">GitHub 仓库</a>
+      <a href="https://github.com/finebear-lang/meowlingo/releases/latest">下载 APK</a>
+    </nav>
+  </header>
+
+  <p class="note">
+    这些截图由 Paparazzi 截图回归测试生成，使用的是合成演示数据（包括示意用的卡通猫脸），不是一场真实录制。
+    页面最底部的应用免责声明也保留在结果页里。
+  </p>
+
+  <div class="grid">
+    <figure><a href="screenshots/01-capture-permission.png"><img src="screenshots/01-capture-permission.png" alt="拍摄授权页" loading="lazy"></a><figcaption>拍摄授权</figcaption></figure>
+    <figure><a href="screenshots/02-analyzing.png"><img src="screenshots/02-analyzing.png" alt="正在分析" loading="lazy"></a><figcaption>分析中</figcaption></figure>
+    <figure><a href="screenshots/03-result-top.png"><img src="screenshots/03-result-top.png" alt="结果页顶部" loading="lazy"></a><figcaption>结果页</figcaption></figure>
+    <figure><a href="screenshots/04-result-face.png"><img src="screenshots/04-result-face.png" alt="表情与嘴型" loading="lazy"></a><figcaption>表情与嘴型</figcaption></figure>
+    <figure><a href="screenshots/05-result-end.png"><img src="screenshots/05-result-end.png" alt="判断依据与底部免责声明" loading="lazy"></a><figcaption>判断依据与底部免责声明</figcaption></figure>
+  </div>
+
+  <p class="disclaimer">
+    免责声明：本应用是娱乐向实验。所谓“猫语翻译”只是根据声音和画面特征按规则猜测，不是真正的猫语翻译，
+    不代表能翻译准确，也不是科学结论。请不要用它判断猫的健康、情绪或安全。应用没有 INTERNET 权限，所有分析都在本机完成。
+  </p>
+
+  <p class="rule"></p>
+  <footer>
+    仓库：<a href="https://github.com/finebear-lang/meowlingo" style="color:#5be7eb">finebear-lang/meowlingo</a>
+    · 许可：Apache-2.0 · 方法说明见仓库 docs/method.md
+  </footer>
+</main>
+</body>
+</html>

@@ -19,11 +19,13 @@
 
 | 拍摄授权 | 分析中 | 结果 |
 |---|---|---|
-| ![](dist/screenshots/01-capture-permission.png) | ![](dist/screenshots/02-analyzing.png) | ![](dist/screenshots/03-result-top.png) |
+| ![拍摄授权页](https://github.com/user-attachments/assets/a421fec8-fb00-449f-9c64-3d260a4bf22c) | ![正在分析](https://github.com/user-attachments/assets/edcd340d-2cf7-4917-8b88-c3d766ffc1d0) | ![结果页顶部](https://github.com/user-attachments/assets/a5228702-58c0-4e65-ab89-b2c48b9f9d0a) |
 
 | 表情与嘴型 | 判断依据与底部免责声明 |
 |---|---|
-| ![](dist/screenshots/04-result-face.png) | ![](dist/screenshots/05-result-end.png) |
+| ![表情与嘴型](https://github.com/user-attachments/assets/d246e5b3-cd3a-4564-9f2a-ddfb1f75907b) | ![判断依据与底部免责声明](https://github.com/user-attachments/assets/77029544-f084-46a0-b4e7-bc747c577f8e) |
+
+如果上面的图片仍加载不出来，多半是当前网络拦截了 GitHub 的图片域名。可以打开 [GitHub Pages 截图页](https://finebear-lang.github.io/meowlingo/) 查看。
 
 ## 开始用
 
