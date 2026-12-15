@@ -99,7 +99,9 @@ private const val MAX_RECORD_MS = 10_000L
 fun CaptureRoute(
     notice: String?,
     onAnalyze: (Uri, String) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
+    val colors = LocalMeowColors.current
     val context = LocalContext.current
     var hasPermissions by remember { mutableStateOf(hasRequiredPermissions(context)) }
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -135,6 +137,7 @@ fun CaptureRoute(
         },
         onPickVideo = { galleryLauncher.launch("video/*") },
         onAnalyze = onAnalyze,
+        onOpenAbout = onOpenAbout,
         notice = notice,
     )
 }
@@ -146,9 +149,11 @@ fun CaptureScreen(
     onOpenSettings: () -> Unit,
     onPickVideo: () -> Unit,
     onAnalyze: (Uri, String) -> Unit,
+    onOpenAbout: () -> Unit,
     notice: String?,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     val context = LocalContext.current
     val currentOnAnalyze by rememberUpdatedState(onAnalyze)
     val mainExecutor = remember { ContextCompat.getMainExecutor(context) }
@@ -159,7 +164,6 @@ fun CaptureScreen(
     var recording by remember { mutableStateOf<Recording?>(null) }
     var elapsedMs by remember { mutableLongStateOf(0L) }
     var discardNext by remember { mutableStateOf(false) }
-    var showHelp by remember { mutableStateOf(false) }
 
     fun stopRecording() {
         if (recordingState == RecState.Recording) {
@@ -249,12 +253,12 @@ fun CaptureScreen(
                     Text(
                         text = "喵译",
                         style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-                        color = Ink.Text,
+                        color = colors.Text,
                     )
                     Text(
                         text = "MEOWLINGO · ON-DEVICE",
                         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                        color = Ink.TextFaint,
+                        color = colors.TextFaint,
                     )
                 }
                 Pill("本地 · 不上传")
@@ -263,13 +267,13 @@ fun CaptureScreen(
             Text(
                 text = "拍一段，听听它在说什么",
                 style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-                color = Ink.Text,
+                color = colors.Text,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "声音、表情、嘴型一起看，全在本机分析",
                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                color = Ink.TextDim,
+                color = colors.TextDim,
             )
             Spacer(Modifier.height(12.dp))
 
@@ -278,8 +282,8 @@ fun CaptureScreen(
                     .fillMaxWidth()
                     .weight(1f)
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Ink.BgDeep)
-                    .border(1.dp, Ink.LineBright, RoundedCornerShape(28.dp))
+                    .background(colors.BgDeep)
+                    .border(1.dp, colors.LineBright, RoundedCornerShape(28.dp))
             ) {
                 if (hasPermissions) {
                     CameraPreviewLayer(
@@ -296,7 +300,7 @@ fun CaptureScreen(
                         ) {
                             Text(
                                 text = cameraError ?: "",
-                                color = Ink.Amber,
+                                color = colors.Amber,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(24.dp),
                                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
@@ -317,13 +321,13 @@ fun CaptureScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = notice,
-                    color = Ink.Amber,
+                    color = colors.Amber,
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Ink.Amber.copy(alpha = 0.08f))
-                        .border(1.dp, Ink.Amber.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                        .background(colors.Amber.copy(alpha = 0.08f))
+                        .border(1.dp, colors.Amber.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
@@ -339,9 +343,9 @@ fun CaptureScreen(
                     enabled = recordingState == RecState.Idle,
                     modifier = Modifier.weight(1f).height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Ink.LineBright),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.LineBright),
                 ) {
-                    Text("相册", color = Ink.Text)
+                    Text("相册", color = colors.Text)
                 }
                 RecordButton(
                     state = recordingState,
@@ -349,12 +353,12 @@ fun CaptureScreen(
                     onClick = { onRecordClick() },
                 )
                 OutlinedButton(
-                    onClick = { showHelp = true },
+                    onClick = onOpenAbout,
                     modifier = Modifier.weight(1f).height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Ink.LineBright),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.LineBright),
                 ) {
-                    Text("玩法", color = Ink.Text)
+                    Text("关于", color = colors.Text)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -367,7 +371,7 @@ fun CaptureScreen(
                     RecState.Stopping -> "正在保存视频…"
                 },
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.TextDim,
+                color = colors.TextDim,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -375,7 +379,7 @@ fun CaptureScreen(
             Text(
                 text = "靠近一点 · 环境安静 · 3–10 秒 · 让猫脸和嘴都在画面里",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -383,36 +387,12 @@ fun CaptureScreen(
             Text(
                 text = "免责声明：娱乐向实验，不代表真的能翻译准确；全部在本机分析。",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
         }
-    }
-
-    if (showHelp) {
-        AlertDialog(
-            onDismissRequest = { showHelp = false },
-            containerColor = Ink.PanelHigh,
-            titleContentColor = Ink.Text,
-            textContentColor = Ink.TextDim,
-            title = { Text("怎么玩 / 怎么算", fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    Text(Copy.METHOD)
-                    Spacer(Modifier.height(10.dp))
-                    Text("拍的时候：靠近一点、环境安静、让猫脸和嘴都在画面里；最多录 10 秒，导入的视频只看前 15 秒。")
-                    Spacer(Modifier.height(10.dp))
-                    Text(Copy.DISCLAIMER, color = Ink.Amber)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showHelp = false }) {
-                    Text("知道了", color = Ink.Cyan)
-                }
-            },
-        )
     }
 }
 
@@ -422,6 +402,7 @@ private fun CameraPreviewLayer(
     onError: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView = remember(context) {
@@ -486,6 +467,7 @@ private fun RecordButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val colors = LocalMeowColors.current
     val shape = CircleShape
     val active = state == RecState.Recording
     val clickableModifier = if (enabled) {
@@ -497,14 +479,14 @@ private fun RecordButton(
         modifier = Modifier
             .size(82.dp)
             .clip(shape)
-            .background(if (active) Ink.Red.copy(alpha = 0.10f) else Ink.Bg)
+            .background(if (active) colors.Red.copy(alpha = 0.10f) else colors.Bg)
             .border(
                 width = 2.dp,
                 color = when {
-                    !enabled -> Ink.Line
-                    active -> Ink.Red
-                    state == RecState.Stopping -> Ink.Amber
-                    else -> Ink.Cyan
+                    !enabled -> colors.Line
+                    active -> colors.Red
+                    state == RecState.Stopping -> colors.Amber
+                    else -> colors.Cyan
                 },
                 shape = shape,
             )
@@ -523,19 +505,19 @@ private fun RecordButton(
             state == RecState.Stopping -> CircularProgressIndicator(
                 modifier = Modifier.size(28.dp),
                 strokeWidth = 2.dp,
-                color = Ink.Amber,
+                color = colors.Amber,
             )
             active -> Box(
                 Modifier
                     .size(30.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Ink.Red)
+                    .background(colors.Red)
             )
             else -> Box(
                 Modifier
                     .size(54.dp)
                     .clip(shape)
-                    .background(if (enabled) Ink.Red else Ink.TextFaint)
+                    .background(if (enabled) colors.Red else colors.TextFaint)
             )
         }
     }
@@ -547,6 +529,8 @@ private fun CameraHudOverlay(
     elapsedMs: Long,
     modifier: Modifier = Modifier,
 ) {
+    // 取景框叠在真实相机画面上，固定用高对比的深色主题色，不随界面深浅变化。
+    val colors = DarkMeowColors
     val recording = state == RecState.Recording
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
@@ -555,7 +539,7 @@ private fun CameraHudOverlay(
             val bottom = size.height * 0.945f
             val len = 26.dp.toPx()
             val stroke = 2.dp.toPx()
-            val color = if (recording) Ink.Red.copy(alpha = 0.9f) else Ink.Cyan.copy(alpha = 0.68f)
+            val color = if (recording) colors.Red.copy(alpha = 0.9f) else colors.Cyan.copy(alpha = 0.68f)
             val left = inset
             val right = size.width - inset
             // 四角取景框
@@ -574,7 +558,7 @@ private fun CameraHudOverlay(
             drawLine(color.copy(alpha = 0.35f), Offset(cx, cy - 10.dp.toPx()), Offset(cx, cy + 10.dp.toPx()), 1.5.dp.toPx())
             if (recording) {
                 drawRoundRect(
-                    color = Ink.Red.copy(alpha = 0.5f),
+                    color = colors.Red.copy(alpha = 0.5f),
                     style = Stroke(width = 2.dp.toPx()),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(26.dp.toPx(), 26.dp.toPx()),
                 )
@@ -590,13 +574,13 @@ private fun CameraHudOverlay(
                 Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(if (recording) Ink.Red else Ink.Cyan)
+                    .background(if (recording) colors.Red else colors.Cyan)
             )
             Spacer(Modifier.width(7.dp))
             Text(
                 text = if (recording) "REC" else "SCAN · CAT",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = if (recording) Ink.Red else Ink.Cyan,
+                color = if (recording) colors.Red else colors.Cyan,
             )
             Spacer(Modifier.weight(1f))
             Text(
@@ -606,14 +590,14 @@ private fun CameraHudOverlay(
                     "LOCAL ONLY"
                 },
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.Text.copy(alpha = 0.8f),
+                color = colors.Text.copy(alpha = 0.8f),
             )
         }
         if (state == RecState.Idle) {
             Text(
                 text = "对准猫的脸 · 保持 3–10 秒",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.Text.copy(alpha = 0.82f),
+                color = colors.Text.copy(alpha = 0.82f),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 26.dp)
@@ -631,6 +615,7 @@ private fun PermissionPanel(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     Box(
         modifier = modifier.padding(24.dp),
         contentAlignment = Alignment.Center,
@@ -641,13 +626,13 @@ private fun PermissionPanel(
             Text(
                 text = "需要相机和麦克风",
                 style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-                color = Ink.Text,
+                color = colors.Text,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = "这样才能在应用里直接拍摄。视频只在本机分析，不会上传。",
                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                color = Ink.TextDim,
+                color = colors.TextDim,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(20.dp))
@@ -658,13 +643,13 @@ private fun PermissionPanel(
             )
             Spacer(Modifier.height(6.dp))
             TextButton(onClick = onOpenSettings) {
-                Text("去系统设置", color = Ink.Cyan)
+                Text("去系统设置", color = colors.Cyan)
             }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "不想授权？也可以直接从相册选一段视频。",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
                 textAlign = TextAlign.Center,
             )
         }
@@ -673,6 +658,7 @@ private fun PermissionPanel(
 
 @Composable
 private fun MeowLogo(modifier: Modifier = Modifier) {
+    val colors = LocalMeowColors.current
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -691,28 +677,28 @@ private fun MeowLogo(modifier: Modifier = Modifier) {
         }
         drawPath(
             path = head,
-            color = Color(0xFF0A1520),
+            color = colors.BgDeep,
             style = Stroke(width = stroke, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round),
         )
-        drawCircle(Ink.Cyan, radius = w * 0.045f, center = Offset(w * 0.38f, h * 0.55f))
-        drawCircle(Ink.Cyan, radius = w * 0.045f, center = Offset(w * 0.62f, h * 0.55f))
-        drawCircle(Ink.Amber, radius = w * 0.035f, center = Offset(w * 0.50f, h * 0.66f))
+        drawCircle(colors.Cyan, radius = w * 0.045f, center = Offset(w * 0.38f, h * 0.55f))
+        drawCircle(colors.Cyan, radius = w * 0.045f, center = Offset(w * 0.62f, h * 0.55f))
+        drawCircle(colors.Amber, radius = w * 0.035f, center = Offset(w * 0.50f, h * 0.66f))
         drawLine(
-            color = Ink.Cyan,
+            color = colors.Cyan,
             start = Offset(w * 0.50f, h * 0.69f),
             end = Offset(w * 0.50f, h * 0.76f),
             strokeWidth = stroke * 0.7f,
             cap = StrokeCap.Round,
         )
         drawLine(
-            color = Ink.Cyan,
+            color = colors.Cyan,
             start = Offset(w * 0.50f, h * 0.76f),
             end = Offset(w * 0.42f, h * 0.80f),
             strokeWidth = stroke * 0.7f,
             cap = StrokeCap.Round,
         )
         drawLine(
-            color = Ink.Cyan,
+            color = colors.Cyan,
             start = Offset(w * 0.50f, h * 0.76f),
             end = Offset(w * 0.58f, h * 0.80f),
             strokeWidth = stroke * 0.7f,
@@ -720,7 +706,7 @@ private fun MeowLogo(modifier: Modifier = Modifier) {
         )
         // 两侧声音波
         drawArc(
-            color = Ink.Cyan.copy(alpha = 0.8f),
+            color = colors.Cyan.copy(alpha = 0.8f),
             startAngle = -55f,
             sweepAngle = 110f,
             useCenter = false,
@@ -729,7 +715,7 @@ private fun MeowLogo(modifier: Modifier = Modifier) {
             style = Stroke(width = stroke * 0.6f, cap = StrokeCap.Round),
         )
         drawArc(
-            color = Ink.Cyan.copy(alpha = 0.8f),
+            color = colors.Cyan.copy(alpha = 0.8f),
             startAngle = 125f,
             sweepAngle = 110f,
             useCenter = false,

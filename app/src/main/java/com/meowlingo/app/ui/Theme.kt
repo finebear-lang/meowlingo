@@ -1,59 +1,178 @@
 package com.meowlingo.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.graphics.drawable.ColorDrawable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 
-object Ink {
-    val Bg = Color(0xFF060A11)
-    val BgDeep = Color(0xFF03060B)
-    val BgTeal = Color(0xFF07141C)
-    val Panel = Color(0xFF0B121D)
-    val PanelHigh = Color(0xFF101B29)
-    val Line = Color(0xFF1C2B3B)
-    val LineBright = Color(0xFF264055)
-    val Text = Color(0xFFEAF6FF)
-    val TextDim = Color(0xFF8497AD)
-    val TextFaint = Color(0xFF56677C)
-    val Cyan = Color(0xFF5BE7EB)
-    val CyanMid = Color(0xFF2B9BA6)
-    val CyanDim = Color(0xFF1B5E68)
-    val Amber = Color(0xFFFFC65A)
-    val Red = Color(0xFFFF5A5F)
-    val Green = Color(0xFF76E39D)
+enum class ThemeMode(val label: String) {
+    SYSTEM("跟随系统"),
+    LIGHT("浅色"),
+    DARK("深色"),
 }
 
-private val MeowScheme = darkColorScheme(
-    primary = Ink.Cyan,
-    onPrimary = Ink.BgDeep,
-    secondary = Ink.Amber,
-    onSecondary = Ink.BgDeep,
-    background = Ink.Bg,
-    onBackground = Ink.Text,
-    surface = Ink.Panel,
-    onSurface = Ink.Text,
-    surfaceVariant = Ink.PanelHigh,
-    onSurfaceVariant = Ink.TextDim,
-    outline = Ink.Line,
-    error = Ink.Red,
-    onError = Color(0xFF200305),
+data class MeowColors(
+    val Bg: Color,
+    val BgDeep: Color,
+    val BgTop: Color,
+    val Panel: Color,
+    val PanelHigh: Color,
+    val Line: Color,
+    val LineBright: Color,
+    val Text: Color,
+    val TextDim: Color,
+    val TextFaint: Color,
+    val Cyan: Color,
+    val CyanMid: Color,
+    val CyanDim: Color,
+    val Amber: Color,
+    val Red: Color,
+    val Green: Color,
+    val OnAccent: Color,
+    val GridLine: Color,
+    val GlowCyan: Color,
+    val GlowAmber: Color,
+    val DisclaimerBg: Color,
 )
+
+val DarkMeowColors = MeowColors(
+    Bg = Color(0xFF060A11),
+    BgDeep = Color(0xFF03060B),
+    BgTop = Color(0xFF08111B),
+    Panel = Color(0xFF0B121D),
+    PanelHigh = Color(0xFF101B29),
+    Line = Color(0xFF1C2B3B),
+    LineBright = Color(0xFF264055),
+    Text = Color(0xFFEAF6FF),
+    TextDim = Color(0xFF8497AD),
+    TextFaint = Color(0xFF56677C),
+    Cyan = Color(0xFF5BE7EB),
+    CyanMid = Color(0xFF2B9BA6),
+    CyanDim = Color(0xFF1B5E68),
+    Amber = Color(0xFFFFC65A),
+    Red = Color(0xFFFF5A5F),
+    Green = Color(0xFF76E39D),
+    OnAccent = Color(0xFF03060B),
+    GridLine = Color.White.copy(alpha = 0.026f),
+    GlowCyan = Color(0xFF5BE7EB).copy(alpha = 0.08f),
+    GlowAmber = Color(0xFFFFC65A).copy(alpha = 0.045f),
+    DisclaimerBg = Color(0xFF100E09),
+)
+
+val LightMeowColors = MeowColors(
+    Bg = Color(0xFFFFF7F1),
+    BgDeep = Color(0xFFFFEDE3),
+    BgTop = Color(0xFFFFFDF9),
+    Panel = Color(0xFFFFFFFF),
+    PanelHigh = Color(0xFFFFFDF9),
+    Line = Color(0xFFEADFD4),
+    LineBright = Color(0xFFD7C5B4),
+    Text = Color(0xFF241F1B),
+    TextDim = Color(0xFF6D6258),
+    TextFaint = Color(0xFF9B8E81),
+    Cyan = Color(0xFF0A7F89),
+    CyanMid = Color(0xFF0B5F67),
+    CyanDim = Color(0xFFB9DADD),
+    Amber = Color(0xFFB86506),
+    Red = Color(0xFFD6464A),
+    Green = Color(0xFF2B8C56),
+    OnAccent = Color(0xFFFFFFFF),
+    GridLine = Color(0x0A000000),
+    GlowCyan = Color(0xFF0A7F89).copy(alpha = 0.10f),
+    GlowAmber = Color(0xFFB86506).copy(alpha = 0.06f),
+    DisclaimerBg = Color(0xFFFFF5E6),
+)
+
+val LocalMeowColors = staticCompositionLocalOf { DarkMeowColors }
+
+object ThemePrefs {
+    private const val PREFS = "meowlingo_prefs"
+    private const val KEY = "theme_mode"
+
+    fun load(context: Context): ThemeMode {
+        val raw = context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY, ThemeMode.SYSTEM.name)
+        return ThemeMode.values().firstOrNull { it.name == raw } ?: ThemeMode.SYSTEM
+    }
+
+    fun save(context: Context, mode: ThemeMode) {
+        context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY, mode.name)
+            .apply()
+    }
+}
+
+private fun meowScheme(colors: MeowColors, dark: Boolean): ColorScheme {
+    return if (dark) {
+        darkColorScheme(
+            primary = colors.Cyan,
+            onPrimary = colors.OnAccent,
+            primaryContainer = colors.CyanDim,
+            onPrimaryContainer = colors.Text,
+            secondary = colors.Amber,
+            onSecondary = colors.OnAccent,
+            background = colors.Bg,
+            onBackground = colors.Text,
+            surface = colors.Panel,
+            onSurface = colors.Text,
+            surfaceVariant = colors.PanelHigh,
+            onSurfaceVariant = colors.TextDim,
+            outline = colors.Line,
+            error = colors.Red,
+            onError = colors.OnAccent,
+        )
+    } else {
+        lightColorScheme(
+            primary = colors.Cyan,
+            onPrimary = colors.OnAccent,
+            primaryContainer = colors.CyanDim,
+            onPrimaryContainer = colors.Text,
+            secondary = colors.Amber,
+            onSecondary = colors.OnAccent,
+            background = colors.Bg,
+            onBackground = colors.Text,
+            surface = colors.Panel,
+            onSurface = colors.Text,
+            surfaceVariant = colors.PanelHigh,
+            onSurfaceVariant = colors.TextDim,
+            outline = colors.Line,
+            error = colors.Red,
+            onError = colors.OnAccent,
+        )
+    }
+}
 
 private val MeowTypography = Typography(
     displayLarge = TextStyle(
@@ -136,54 +255,85 @@ private val MeowTypography = Typography(
 )
 
 @Composable
-fun MeowTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = MeowScheme,
-        typography = MeowTypography,
-        content = content,
-    )
+fun MeowTheme(
+    mode: ThemeMode = ThemeMode.SYSTEM,
+    content: @Composable () -> Unit,
+) {
+    val dark = when (mode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    val colors = if (dark) DarkMeowColors else LightMeowColors
+    val view = LocalView.current
+    val context = LocalContext.current
+
+    SideEffect {
+        val activity = context.findActivity() ?: return@SideEffect
+        val controller = WindowCompat.getInsetsController(activity.window, view)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+        activity.window.setBackgroundDrawable(ColorDrawable(colors.Bg.toArgb()))
+    }
+
+    CompositionLocalProvider(LocalMeowColors provides colors) {
+        MaterialTheme(
+            colorScheme = meowScheme(colors, dark),
+            typography = MeowTypography,
+            content = content,
+        )
+    }
 }
 
-/** 深色 HUD 底：竖向渐变 + 细网格 + 两处很淡的光晕。所有页面共用。 */
+private fun Context.findActivity(): Activity? {
+    var current: Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) return current
+        current = current.baseContext
+    }
+    return null
+}
+
+/** 深/浅主题都共用的 HUD 底：渐变 + 细网格 + 两处很淡的光晕。 */
 @Composable
 fun HudBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val colors = LocalMeowColors.current
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF08111B), Ink.Bg, Ink.BgDeep)
+                    listOf(colors.BgTop, colors.Bg, colors.BgDeep)
                 )
             )
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawHudGrid()
+            drawHudGrid(colors.GridLine)
             drawGlow(
                 center = Offset(size.width * 0.9f, size.height * 0.08f),
                 radius = size.width * 0.85f,
-                color = Ink.Cyan.copy(alpha = 0.08f),
+                color = colors.GlowCyan,
             )
             drawGlow(
                 center = Offset(size.width * 0.05f, size.height * 0.82f),
                 radius = size.width * 0.7f,
-                color = Ink.Amber.copy(alpha = 0.045f),
+                color = colors.GlowAmber,
             )
         }
         content()
     }
 }
 
-private fun DrawScope.drawHudGrid() {
+private fun DrawScope.drawHudGrid(color: Color) {
     val step = 42.dp.toPx()
-    val alpha = 0.026f
     var x = 0f
     while (x <= size.width) {
-        drawLine(Color.White.copy(alpha = alpha), Offset(x, 0f), Offset(x, size.height), 1f)
+        drawLine(color, Offset(x, 0f), Offset(x, size.height), 1f)
         x += step
     }
     var y = 0f
     while (y <= size.height) {
-        drawLine(Color.White.copy(alpha = alpha), Offset(0f, y), Offset(size.width, y), 1f)
+        drawLine(color, Offset(0f, y), Offset(size.width, y), 1f)
         y += step
     }
 }

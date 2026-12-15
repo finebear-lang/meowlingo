@@ -72,15 +72,16 @@ object Copy {
 fun HudCard(
     modifier: Modifier = Modifier,
     padding: Dp = 18.dp,
-    background: Color = Ink.Panel.copy(alpha = 0.92f),
+    background: Color = LocalMeowColors.current.Panel.copy(alpha = 0.92f),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = LocalMeowColors.current
     val shape = RoundedCornerShape(22.dp)
     Column(
         modifier = modifier
             .clip(shape)
-            .background(Brush.verticalGradient(listOf(Ink.PanelHigh.copy(alpha = 0.94f), background)))
-            .border(1.dp, Ink.Line, shape)
+            .background(Brush.verticalGradient(listOf(colors.PanelHigh.copy(alpha = 0.94f), background)))
+            .border(1.dp, colors.Line, shape)
             .padding(padding),
         content = content,
     )
@@ -93,6 +94,7 @@ fun SectionHeader(
     english: String,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -100,33 +102,33 @@ fun SectionHeader(
         Text(
             text = index,
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.Cyan,
+            color = colors.Cyan,
         )
         Spacer(Modifier.width(8.dp))
         Box(
             Modifier
                 .width(18.dp)
                 .height(1.dp)
-                .background(Ink.CyanDim)
+                .background(colors.CyanDim)
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = title,
             style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-            color = Ink.Text,
+            color = colors.Text,
         )
         Spacer(Modifier.width(10.dp))
         Box(
             Modifier
                 .height(1.dp)
                 .weight(1f)
-                .background(Ink.Line)
+                .background(colors.Line)
         )
         Spacer(Modifier.width(10.dp))
         Text(
             text = english,
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
     }
 }
@@ -134,9 +136,10 @@ fun SectionHeader(
 @Composable
 fun Pill(
     text: String,
-    tint: Color = Ink.Cyan,
+    tint: Color = LocalMeowColors.current.Cyan,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     val shape = RoundedCornerShape(50)
     Box(
         modifier = modifier
@@ -158,22 +161,23 @@ fun MetricBar(
     label: String,
     fraction: Float,
     valueText: String,
-    color: Color = Ink.Cyan,
+    color: Color = LocalMeowColors.current.Cyan,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     val value = fraction.coerceIn(0f, 1f)
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.TextDim,
+                color = colors.TextDim,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 valueText,
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.Text,
+                color = colors.Text,
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -182,7 +186,7 @@ fun MetricBar(
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp))
-                .background(Ink.Line)
+                .background(colors.Line)
         ) {
             Box(
                 Modifier
@@ -199,14 +203,15 @@ fun ScoreRing(
     score: Int,
     label: String,
     modifier: Modifier = Modifier,
-    color: Color = Ink.Cyan,
+    color: Color = LocalMeowColors.current.Cyan,
 ) {
+    val colors = LocalMeowColors.current
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 7.dp.toPx()
             val inset = stroke / 2f
             drawArc(
-                color = Ink.Line,
+                color = colors.Line,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -228,12 +233,12 @@ fun ScoreRing(
             Text(
                 text = score.toString(),
                 style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-                color = Ink.Text,
+                color = colors.Text,
             )
             Text(
                 text = label,
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextDim,
+                color = colors.TextDim,
             )
         }
     }
@@ -244,8 +249,9 @@ fun Waveform(
     waveform: FloatArray,
     segments: List<Pair<Float, Float>>,
     modifier: Modifier = Modifier,
-    color: Color = Ink.Cyan,
+    color: Color = LocalMeowColors.current.Cyan,
 ) {
+    val colors = LocalMeowColors.current
     Canvas(modifier) {
         val paintH = size.height
         if (paintH <= 0f) return@Canvas
@@ -255,14 +261,14 @@ fun Waveform(
             val x1 = (end.coerceIn(0f, 1f) * size.width)
             if (x1 > x0) {
                 drawRect(
-                    color = Ink.Amber.copy(alpha = 0.08f),
+                    color = colors.Amber.copy(alpha = 0.08f),
                     topLeft = Offset(x0, 0f),
                     size = Size(x1 - x0, paintH),
                 )
             }
         }
         drawLine(
-            color = Ink.Line.copy(alpha = 0.7f),
+            color = colors.Line.copy(alpha = 0.7f),
             start = Offset(0f, paintH / 2f),
             end = Offset(size.width, paintH / 2f),
             strokeWidth = 1f,
@@ -289,11 +295,12 @@ fun SpectrogramImage(
     spectrogram: Spectrogram?,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     val image: ImageBitmap? = remember(spectrogram) { spectrogram?.toImageBitmap() }
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(14.dp))
-            .background(Ink.BgDeep),
+            .background(colors.BgDeep),
         contentAlignment = Alignment.Center,
     ) {
         if (image != null) {
@@ -307,7 +314,7 @@ fun SpectrogramImage(
             Text(
                 text = "这段没有可用的频谱",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
             )
         }
     }
@@ -319,11 +326,12 @@ fun SyncChart(
     audio: FloatArray,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
-        val gridColor = Ink.Line.copy(alpha = 0.55f)
+        val gridColor = colors.Line.copy(alpha = 0.55f)
         for (row in 1..3) {
             val y = h * row / 4f
             drawLine(gridColor, Offset(0f, y), Offset(w, y), 1f)
@@ -343,31 +351,32 @@ fun SyncChart(
                 style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
             )
         }
-        plot(audio, Ink.Cyan.copy(alpha = 0.82f))
-        plot(mouth, Ink.Amber.copy(alpha = 0.95f))
+        plot(audio, colors.Cyan.copy(alpha = 0.82f))
+        plot(mouth, colors.Amber.copy(alpha = 0.95f))
     }
 }
 
 @Composable
 fun DisclaimerCard(modifier: Modifier = Modifier, compact: Boolean = false) {
+    val colors = LocalMeowColors.current
     HudCard(
         modifier = modifier,
         padding = if (compact) 14.dp else 18.dp,
-        background = Color(0xFF100E09),
+        background = colors.DisclaimerBg,
     ) {
         Row(verticalAlignment = Alignment.Top) {
             Box(
                 Modifier
                     .size(22.dp)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(Ink.Amber.copy(alpha = 0.14f))
-                    .border(1.dp, Ink.Amber.copy(alpha = 0.5f), RoundedCornerShape(7.dp)),
+                    .background(colors.Amber.copy(alpha = 0.14f))
+                    .border(1.dp, colors.Amber.copy(alpha = 0.5f), RoundedCornerShape(7.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "!",
                     style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
-                    color = Ink.Amber,
+                    color = colors.Amber,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -376,13 +385,13 @@ fun DisclaimerCard(modifier: Modifier = Modifier, compact: Boolean = false) {
                 Text(
                     text = "免责声明",
                     style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
-                    color = Ink.Amber,
+                    color = colors.Amber,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = Copy.DISCLAIMER,
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = Ink.TextDim,
+                    color = colors.TextDim,
                 )
             }
         }
@@ -397,6 +406,7 @@ fun MeowTopBar(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val colors = LocalMeowColors.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -408,7 +418,7 @@ fun MeowTopBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "返回",
-                    tint = Ink.Text,
+                    tint = colors.Text,
                 )
             }
         } else {
@@ -418,13 +428,13 @@ fun MeowTopBar(
             Text(
                 text = title,
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                color = Ink.Text,
+                color = colors.Text,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                 )
             }
         }
@@ -440,6 +450,7 @@ fun PrimaryAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val colors = LocalMeowColors.current
     Button(
         onClick = onClick,
         modifier = modifier
@@ -448,10 +459,10 @@ fun PrimaryAction(
         enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = Ink.Cyan,
-            contentColor = Ink.BgDeep,
-            disabledContainerColor = Ink.CyanDim,
-            disabledContentColor = Ink.TextFaint,
+            containerColor = colors.Cyan,
+            contentColor = colors.BgDeep,
+            disabledContainerColor = colors.CyanDim,
+            disabledContentColor = colors.TextFaint,
         ),
     ) {
         Text(text = text, fontWeight = FontWeight.Bold)
@@ -465,17 +476,18 @@ fun SecondaryAction(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
 ) {
+    val colors = LocalMeowColors.current
     OutlinedButton(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp),
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, Ink.LineBright),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink.Text),
+        border = BorderStroke(1.dp, colors.LineBright),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.Text),
     ) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Ink.Cyan, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = colors.Cyan, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(text = text)
@@ -487,13 +499,14 @@ fun LabelValue(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    valueColor: Color = Ink.Text,
+    valueColor: Color = LocalMeowColors.current.Text,
 ) {
+    val colors = LocalMeowColors.current
     Column(modifier) {
         Text(
             text = label,
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
         Spacer(Modifier.height(4.dp))
         Text(
@@ -509,6 +522,7 @@ fun WordsRow(
     words: List<String>,
     modifier: Modifier = Modifier,
 ) {
+    val colors = LocalMeowColors.current
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -518,14 +532,14 @@ fun WordsRow(
             if (index > 0) {
                 Text(
                     text = "·",
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                     style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
                 )
             }
             Text(
                 text = word,
                 style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                color = Ink.Amber,
+                color = colors.Amber,
             )
         }
     }

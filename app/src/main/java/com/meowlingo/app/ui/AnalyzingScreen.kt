@@ -59,6 +59,7 @@ fun AnalyzingScreen(
     onError: (String) -> Unit,
     onCancel: () -> Unit,
 ) {
+    val colors = LocalMeowColors.current
     val context = LocalContext.current
     val progressFlow = remember(uri) {
         MutableStateFlow(AnalysisProgress(0, 0, "读取视频"))
@@ -90,6 +91,7 @@ fun AnalyzingScreen(
 
 @Composable
 fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
+    val colors = LocalMeowColors.current
     val pulse by rememberInfiniteTransition(label = "decode-pulse").animateFloat(
         initialValue = 0.35f,
         targetValue = 1f,
@@ -139,19 +141,19 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
                 Text(
                     text = "猫语解码中",
                     style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-                    color = Ink.Text,
+                    color = colors.Text,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = progress.label,
                     style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
-                    color = Ink.Cyan,
+                    color = colors.Cyan,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "只在本机处理 · 不上传",
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                 )
             }
             Spacer(Modifier.weight(0.35f))
@@ -159,7 +161,7 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
                 stageLabels.forEachIndexed { index, label ->
                     val done = progress.stage > index || progress.percent >= 100
                     val active = progress.stage == index && !done
-                    val activeColor = if (done) Ink.Cyan else if (active) Ink.Text else Ink.TextFaint
+                    val activeColor = if (done) colors.Cyan else if (active) colors.Text else colors.TextFaint
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -171,18 +173,18 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
                                 .size(24.dp)
                                 .background(
                                     when {
-                                        done -> Ink.Cyan.copy(alpha = 0.14f)
-                                        active -> Ink.Cyan.copy(alpha = 0.16f)
-                                        else -> Ink.Line.copy(alpha = 0.5f)
+                                        done -> colors.Cyan.copy(alpha = 0.14f)
+                                        active -> colors.Cyan.copy(alpha = 0.16f)
+                                        else -> colors.Line.copy(alpha = 0.5f)
                                     },
                                     CircleShape,
                                 )
                                 .border(
                                     1.dp,
                                     when {
-                                        done -> Ink.Cyan.copy(alpha = 0.5f)
-                                        active -> Ink.Cyan.copy(alpha = 0.55f)
-                                        else -> Ink.Line
+                                        done -> colors.Cyan.copy(alpha = 0.5f)
+                                        active -> colors.Cyan.copy(alpha = 0.55f)
+                                        else -> colors.Line
                                     },
                                     CircleShape,
                                 ),
@@ -191,7 +193,7 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
                             Text(
                                 text = if (done) "✓" else (index + 1).toString(),
                                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                                color = if (done || active) Ink.Cyan else Ink.TextFaint,
+                                color = if (done || active) colors.Cyan else colors.TextFaint,
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
@@ -206,7 +208,7 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
                             Box(
                                 Modifier
                                     .size(6.dp)
-                                    .background(Ink.Cyan.copy(alpha = pulse), CircleShape)
+                                    .background(colors.Cyan.copy(alpha = pulse), CircleShape)
                             )
                         }
                     }
@@ -216,7 +218,7 @@ fun AnalyzingContent(progress: AnalysisProgress, onCancel: () -> Unit) {
             Text(
                 text = "先听叫声，再看猫脸和嘴型，最后才选文案。\n最多读取前 15 秒。",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -231,6 +233,7 @@ private fun DecodeRing(
     percent: Int,
     pulse: Float,
 ) {
+    val colors = LocalMeowColors.current
     Box(
         modifier = Modifier.size(212.dp),
         contentAlignment = Alignment.Center,
@@ -246,7 +249,7 @@ private fun DecodeRing(
                 val r0 = radius + 10.dp.toPx()
                 val r1 = radius + if (long) 18.dp.toPx() else 14.dp.toPx()
                 drawLine(
-                    color = if (long) Ink.LineBright else Ink.Line.copy(alpha = 0.65f),
+                    color = if (long) colors.LineBright else colors.Line.copy(alpha = 0.65f),
                     start = Offset(
                         center.x + kotlin.math.cos(angle).toFloat() * r0,
                         center.y + kotlin.math.sin(angle).toFloat() * r0,
@@ -259,12 +262,12 @@ private fun DecodeRing(
                 )
             }
             drawCircle(
-                color = Ink.Line.copy(alpha = 0.8f),
+                color = colors.Line.copy(alpha = 0.8f),
                 radius = radius,
                 style = Stroke(width = stroke),
             )
             drawArc(
-                color = Ink.Cyan,
+                color = colors.Cyan,
                 startAngle = -90f,
                 sweepAngle = 360f * fraction.coerceIn(0f, 1f),
                 useCenter = false,
@@ -274,11 +277,11 @@ private fun DecodeRing(
             )
             // 内圈脉冲
             drawCircle(
-                color = Ink.Cyan.copy(alpha = 0.06f + 0.08f * pulse),
+                color = colors.Cyan.copy(alpha = 0.06f + 0.08f * pulse),
                 radius = radius * 0.74f,
             )
             drawCircle(
-                color = Ink.Cyan.copy(alpha = 0.18f + 0.12f * pulse),
+                color = colors.Cyan.copy(alpha = 0.18f + 0.12f * pulse),
                 radius = radius * 0.74f,
                 style = Stroke(width = 1.dp.toPx()),
             )
@@ -290,12 +293,12 @@ private fun DecodeRing(
                     fontSize = 54.sp,
                     lineHeight = 58.sp,
                 ),
-                color = Ink.Text,
+                color = colors.Text,
             )
             Text(
                 text = "DECODED",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.Cyan,
+                color = colors.Cyan,
             )
         }
     }

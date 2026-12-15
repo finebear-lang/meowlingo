@@ -58,6 +58,7 @@ fun ResultScreen(
     onRetake: () -> Unit,
     initialScroll: Int = 0,
 ) {
+    val colors = LocalMeowColors.current
     val audio = report.audio
     val video = report.video
     val interp = report.interpretation
@@ -122,13 +123,13 @@ fun ResultScreen(
                                 Modifier
                                     .padding(top = 6.dp)
                                     .size(5.dp)
-                                    .background(Ink.Cyan, RoundedCornerShape(50))
+                                    .background(colors.Cyan, RoundedCornerShape(50))
                             )
                             Spacer(Modifier.width(9.dp))
                             Text(
                                 text = line,
                                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                                color = Ink.TextDim,
+                                color = colors.TextDim,
                             )
                         }
                     }
@@ -136,12 +137,12 @@ fun ResultScreen(
                     Text(
                         text = interp.evidenceNote,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = Ink.TextFaint,
+                        color = colors.TextFaint,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Ink.Cyan.copy(alpha = 0.05f))
-                            .border(1.dp, Ink.Cyan.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
+                            .background(colors.Cyan.copy(alpha = 0.05f))
+                            .border(1.dp, colors.Cyan.copy(alpha = 0.14f), RoundedCornerShape(12.dp))
                             .padding(12.dp),
                     )
                 }
@@ -153,14 +154,14 @@ fun ResultScreen(
                     Text(
                         text = Copy.METHOD,
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = Ink.TextDim,
+                        color = colors.TextDim,
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
                         text = "“线索完整度”只表示这次有多少可用的声音/画面证据，不是准确率。" +
                             "同一段视频会得到同样的文案；换一只猫、换一个场景，结论可能完全不同。",
                         style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = Ink.TextFaint,
+                        color = colors.TextFaint,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -184,6 +185,7 @@ private fun ResultHero(
     meows: List<MeowEvent>,
     words: List<String>,
 ) {
+    val colors = LocalMeowColors.current
     val interp = report.interpretation
     HudCard(Modifier.fillMaxWidth()) {
         Row(
@@ -196,19 +198,19 @@ private fun ResultHero(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Pill("翻译结果")
-                    Pill("仅供娱乐", tint = Ink.Amber)
+                    Pill("仅供娱乐", tint = colors.Amber)
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(
                     text = interp.headline,
                     style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
-                    color = Ink.Text,
+                    color = colors.Text,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = interp.subheadline,
                     style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                    color = Ink.TextDim,
+                    color = colors.TextDim,
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -216,7 +218,7 @@ private fun ResultHero(
                 score = interp.evidenceScore,
                 label = "线索",
                 modifier = Modifier.size(100.dp),
-                color = if (interp.evidenceScore >= 60) Ink.Cyan else Ink.Amber,
+                color = if (interp.evidenceScore >= 60) colors.Cyan else colors.Amber,
             )
         }
         if (words.isNotEmpty()) {
@@ -224,7 +226,7 @@ private fun ResultHero(
             Text(
                 text = "猫语转写",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
             )
             Spacer(Modifier.height(6.dp))
             Row(
@@ -235,7 +237,7 @@ private fun ResultHero(
                 Text(
                     text = text,
                     style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                    color = Ink.Amber,
+                    color = colors.Amber,
                 )
             }
         }
@@ -247,25 +249,25 @@ private fun ResultHero(
             Text(
                 text = report.sourceLabel,
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.Cyan,
+                color = colors.Cyan,
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "·",
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "分析 ${seconds(report.durationMs)} 秒",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextDim,
+                color = colors.TextDim,
             )
             if (report.video.durationMs > 15_000) {
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = "· 只取前 15 秒",
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = Ink.Amber,
+                    color = colors.Amber,
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -273,7 +275,7 @@ private fun ResultHero(
                 Text(
                     text = "切出 ${meows.size} 声",
                     style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                 )
             }
         }
@@ -282,13 +284,14 @@ private fun ResultHero(
 
 @Composable
 private fun MeowCompareCard(meows: List<MeowEvent>, words: List<String>) {
+    val colors = LocalMeowColors.current
     HudCard(Modifier.fillMaxWidth()) {
         SectionHeader("A", "逐声对比", "CALL BY CALL")
         Spacer(Modifier.height(12.dp))
         Text(
             text = "每一行是单独切出来的一声；词也是按时长和音高走势填的，不是识别结果。",
             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
         Spacer(Modifier.height(10.dp))
         Row(
@@ -306,34 +309,35 @@ private fun MeowCompareCard(meows: List<MeowEvent>, words: List<String>) {
 
 @Composable
 private fun MeowChip(meow: MeowEvent, word: String) {
+    val colors = LocalMeowColors.current
     val duration = String.format(Locale.US, "%.2f s", meow.durationMs / 1000f)
     val pitch = if (meow.meanPitchHz > 0f) "${meow.meanPitchHz.roundToInt()} Hz" else "音高 —"
     Column(
         modifier = Modifier
             .width(102.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Ink.BgDeep.copy(alpha = 0.75f))
-            .border(1.dp, Ink.Line, RoundedCornerShape(16.dp))
+            .background(colors.BgDeep.copy(alpha = 0.75f))
+            .border(1.dp, colors.Line, RoundedCornerShape(16.dp))
             .padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = String.format(Locale.US, "%02d", meow.index + 1),
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.Cyan,
+                color = colors.Cyan,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 text = duration,
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
             )
         }
         Spacer(Modifier.height(5.dp))
         Text(
             text = word.ifEmpty { "喵" },
             style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
-            color = Ink.Amber,
+            color = colors.Amber,
         )
         Spacer(Modifier.height(6.dp))
         Waveform(
@@ -342,13 +346,13 @@ private fun MeowChip(meow: MeowEvent, word: String) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(22.dp),
-            color = Ink.Amber.copy(alpha = 0.85f),
+            color = colors.Amber.copy(alpha = 0.85f),
         )
         Spacer(Modifier.height(5.dp))
         Text(
             text = pitch,
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
     }
 }
@@ -358,6 +362,7 @@ private fun AudioEvidence(
     audio: com.meowlingo.app.analysis.AudioAnalysis,
     meows: List<MeowEvent>,
 ) {
+    val colors = LocalMeowColors.current
     val meanDuration = if (meows.isEmpty()) 0f else meows.map { it.durationMs }.average().toFloat()
     val gaps = meows.zipWithNext { a, b -> (b.startMs - a.endMs).coerceAtLeast(0) }
     val meanGap = if (gaps.isEmpty()) 0f else gaps.average().toFloat()
@@ -404,13 +409,13 @@ private fun AudioEvidence(
         Text(
             text = "波形",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
         Spacer(Modifier.weight(1f))
         Text(
             text = "琥珀色底 = 切出的叫声段",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.Amber.copy(alpha = 0.85f),
+            color = colors.Amber.copy(alpha = 0.85f),
         )
     }
     Spacer(Modifier.height(14.dp))
@@ -418,13 +423,13 @@ private fun AudioEvidence(
         Text(
             text = "频谱 60 Hz – 8 kHz",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
         Spacer(Modifier.weight(1f))
         Text(
             text = "时间 →",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
     }
     Spacer(Modifier.height(6.dp))
@@ -439,7 +444,7 @@ private fun AudioEvidence(
         Text(
             text = audio.note,
             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-            color = Ink.Amber,
+            color = colors.Amber,
         )
     }
     Spacer(Modifier.height(10.dp))
@@ -448,12 +453,13 @@ private fun AudioEvidence(
             "底噪 ${String.format(Locale.US, "%.1f", audio.noiseFloorDb)} dBFS · " +
             "信噪比 ${String.format(Locale.US, "%.1f", audio.snrDb)} dB",
         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-        color = Ink.TextFaint,
+        color = colors.TextFaint,
     )
 }
 
 @Composable
 private fun FaceEvidence(video: VideoAnalysis) {
+    val colors = LocalMeowColors.current
     val faceImage: ImageBitmap? = remember(video.thumbnail, video.thumbnailFace) {
         video.thumbnail?.let { bitmap ->
             val face = video.thumbnailFace
@@ -474,7 +480,7 @@ private fun FaceEvidence(video: VideoAnalysis) {
                 .fillMaxWidth()
                 .height(190.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Ink.BgDeep),
+                .background(colors.BgDeep),
             contentAlignment = Alignment.Center,
         ) {
             if (frameImage != null) {
@@ -488,7 +494,7 @@ private fun FaceEvidence(video: VideoAnalysis) {
                 Text(
                     text = "没有可展示的画面",
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                 )
             }
         }
@@ -496,14 +502,14 @@ private fun FaceEvidence(video: VideoAnalysis) {
         Text(
             text = video.note ?: "没检测到清晰猫脸，这次表情与嘴型没有参与打分，结果主要来自声音。",
             style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-            color = Ink.Amber,
+            color = colors.Amber,
         )
         if (video.framesSampled > 0) {
             Spacer(Modifier.height(8.dp))
             Text(
                 text = "画面抽了 ${video.framesSampled} 帧；没有可用的猫脸证据。",
                 style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-                color = Ink.TextFaint,
+                color = colors.TextFaint,
             )
         }
         return
@@ -517,7 +523,7 @@ private fun FaceEvidence(video: VideoAnalysis) {
             modifier = Modifier
                 .size(220.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(Ink.BgDeep),
+                .background(colors.BgDeep),
         ) {
             if (faceImage != null) {
                 Image(
@@ -531,7 +537,7 @@ private fun FaceEvidence(video: VideoAnalysis) {
                 Text(
                     text = "猫脸画面帧不可用",
                     style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                    color = Ink.TextFaint,
+                    color = colors.TextFaint,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
@@ -543,20 +549,20 @@ private fun FaceEvidence(video: VideoAnalysis) {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(8.dp).background(Ink.Cyan, RoundedCornerShape(2.dp)))
+        Box(Modifier.size(8.dp).background(colors.Cyan, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(5.dp))
         Text(
             text = "眼周",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextDim,
+            color = colors.TextDim,
         )
         Spacer(Modifier.width(14.dp))
-        Box(Modifier.size(8.dp).background(Ink.Amber, RoundedCornerShape(2.dp)))
+        Box(Modifier.size(8.dp).background(colors.Amber, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(5.dp))
         Text(
             text = "嘴部",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextDim,
+            color = colors.TextDim,
         )
     }
     Spacer(Modifier.height(12.dp))
@@ -565,14 +571,14 @@ private fun FaceEvidence(video: VideoAnalysis) {
             label = "嘴部动作",
             fraction = video.mouthActivity,
             valueText = percentText(video.mouthActivity),
-            color = Ink.Amber,
+            color = colors.Amber,
             modifier = Modifier.weight(1f),
         )
         MetricBar(
             label = "表情活动",
             fraction = video.faceActivity,
             valueText = percentText(video.faceActivity),
-            color = Ink.Cyan,
+            color = colors.Cyan,
             modifier = Modifier.weight(1f),
         )
     }
@@ -582,14 +588,14 @@ private fun FaceEvidence(video: VideoAnalysis) {
             label = "眼周活动",
             fraction = video.eyeActivity,
             valueText = percentText(video.eyeActivity),
-            color = Ink.Cyan.copy(alpha = 0.75f),
+            color = colors.Cyan.copy(alpha = 0.75f),
             modifier = Modifier.weight(1f),
         )
         MetricBar(
             label = "头部稳定",
             fraction = video.headSteadiness,
             valueText = percentText(video.headSteadiness),
-            color = Ink.Green.copy(alpha = 0.8f),
+            color = colors.Green.copy(alpha = 0.8f),
             modifier = Modifier.weight(1f),
         )
     }
@@ -598,23 +604,23 @@ private fun FaceEvidence(video: VideoAnalysis) {
         label = "口型-声音同步",
         fraction = video.mouthSoundSync ?: 0f,
         valueText = video.mouthSoundSync?.let { String.format(Locale.US, "%.2f", it) } ?: "样本不足",
-        color = Ink.Cyan,
+        color = colors.Cyan,
     )
     Spacer(Modifier.height(14.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = "声音包络 / 嘴部动作",
             style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-            color = Ink.TextFaint,
+            color = colors.TextFaint,
         )
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(8.dp).background(Ink.Cyan, RoundedCornerShape(2.dp)))
+        Box(Modifier.size(8.dp).background(colors.Cyan, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(4.dp))
-        Text("声音", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = Ink.TextDim)
+        Text("声音", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = colors.TextDim)
         Spacer(Modifier.width(10.dp))
-        Box(Modifier.size(8.dp).background(Ink.Amber, RoundedCornerShape(2.dp)))
+        Box(Modifier.size(8.dp).background(colors.Amber, RoundedCornerShape(2.dp)))
         Spacer(Modifier.width(4.dp))
-        Text("嘴部", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = Ink.TextDim)
+        Text("嘴部", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = colors.TextDim)
     }
     Spacer(Modifier.height(6.dp))
     SyncChart(
@@ -624,7 +630,7 @@ private fun FaceEvidence(video: VideoAnalysis) {
             .fillMaxWidth()
             .height(88.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Ink.BgDeep.copy(alpha = 0.6f))
+            .background(colors.BgDeep.copy(alpha = 0.6f))
             .padding(8.dp),
     )
     Spacer(Modifier.height(10.dp))
@@ -633,23 +639,24 @@ private fun FaceEvidence(video: VideoAnalysis) {
             "动作强度是同一段视频里的相对值，不是表情识别结论。" +
             (video.note?.let { " $it" } ?: ""),
         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
-        color = Ink.TextFaint,
+        color = colors.TextFaint,
     )
 }
 
 @Composable
 private fun FaceRoiOverlay(modifier: Modifier = Modifier) {
+    val colors = LocalMeowColors.current
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         drawRect(
-            color = Ink.Cyan.copy(alpha = 0.70f),
+            color = colors.Cyan.copy(alpha = 0.70f),
             topLeft = Offset(w * 14f / 96f, h * 18f / 96f),
             size = Size(w * 68f / 96f, h * 20f / 96f),
             style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round),
         )
         drawRect(
-            color = Ink.Amber.copy(alpha = 0.95f),
+            color = colors.Amber.copy(alpha = 0.95f),
             topLeft = Offset(w * 28f / 96f, h * 58f / 96f),
             size = Size(w * 40f / 96f, h * 34f / 96f),
             style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round),
