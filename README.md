@@ -11,19 +11,25 @@
 > **这不是真正的猫语翻译器。** 页面最底部永远有一条免责声明：所谓“翻译”只是声音和画面特征的规则猜测，不代表能翻译准确，也不是科学结论；请不要用它判断猫的健康、情绪或安全。  
 > 全部处理在本机完成，应用的 Android 清单里**没有 `INTERNET` 权限**，视频不会上传。
 
-**下载**：[最新版本](https://github.com/finebear-lang/meowlingo/releases/latest) · `meowlingo-1.0.0.apk` · 44,652,634 字节 · SHA-256 `9d4bcad1f3fa228e8e12e5bfdf1d1f0dedaac61f3d49c8dcfdddfe0027e01bbb`
+**下载**：[最新版本](https://github.com/finebear-lang/meowlingo/releases/latest) · `meowlingo-1.0.1.apk` · 44,838,179 字节 · SHA-256 `c6d0ee9d56bdf48272d82061153d5f83d48876483d8457b8d9173b77e459753b`
+
+1.0.1 更新：换用新猫图标；新增浅色/深色主题（默认跟随系统，可在「关于」页手动切换并记住）；新增「关于」页（版本、本地隐私、许可说明和会打滚舔毛的猫动画）。
 
 ## 截图
 
 截图由 `Paparazzi` 截图回归生成，用的是测试里的合成演示数据（包括示意用的卡通猫脸），不是一场真实录制。实际相机画面要在安装后查看。
 
-| 拍摄授权 | 分析中 | 结果 |
+| 拍摄授权（深色） | 分析中 | 结果（深色） |
 |---|---|---|
-| ![拍摄授权页](https://github.com/user-attachments/assets/a421fec8-fb00-449f-9c64-3d260a4bf22c) | ![正在分析](https://github.com/user-attachments/assets/edcd340d-2cf7-4917-8b88-c3d766ffc1d0) | ![结果页顶部](https://github.com/user-attachments/assets/a5228702-58c0-4e65-ab89-b2c48b9f9d0a) |
+| ![拍摄授权页](https://github.com/user-attachments/assets/55896f00-08b9-4377-ab8b-088210d05c01) | ![正在分析](https://github.com/user-attachments/assets/edcd340d-2cf7-4917-8b88-c3d766ffc1d0) | ![结果页顶部](https://github.com/user-attachments/assets/a5228702-58c0-4e65-ab89-b2c48b9f9d0a) |
 
-| 表情与嘴型 | 判断依据与底部免责声明 |
-|---|---|
-| ![表情与嘴型](https://github.com/user-attachments/assets/d246e5b3-cd3a-4564-9f2a-ddfb1f75907b) | ![判断依据与底部免责声明](https://github.com/user-attachments/assets/77029544-f084-46a0-b4e7-bc747c577f8e) |
+| 表情与嘴型 | 判断依据与底部免责声明 | 关于页（深色） |
+|---|---|---|
+| ![表情与嘴型](https://github.com/user-attachments/assets/d246e5b3-cd3a-4564-9f2a-ddfb1f75907b) | ![判断依据与底部免责声明](https://github.com/user-attachments/assets/77029544-f084-46a0-b4e7-bc747c577f8e) | ![关于页深色](https://github.com/user-attachments/assets/f7c20aff-f0ba-4ea2-8f7e-be31a2b1059f) |
+
+| 拍摄授权（浅色） | 结果（浅色） | 关于页（浅色） |
+|---|---|---|
+| ![拍摄授权页浅色](https://github.com/user-attachments/assets/651e74c0-fca2-4f48-b578-654bd9a9d656) | ![结果页浅色](https://github.com/user-attachments/assets/00c78286-d5dc-49ad-84e4-0897fdb2a0ff) | ![关于页浅色](https://github.com/user-attachments/assets/da2c8f24-2037-4bb8-af87-2a33bcd3c6a1) |
 
 如果上面的图片仍加载不出来，多半是当前网络拦截了 GitHub 的图片域名。可以打开 [GitHub Pages 截图页](https://finebear-lang.github.io/meowlingo/) 查看。
 
@@ -40,6 +46,7 @@
    - 判断依据和方法边界；
    - 页面最底部的完整免责声明。
 5. 点「再拍一段」重来。
+6. 首页右下角「关于」可以查看版本、本地隐私与许可说明，并切换主题（跟随系统 / 浅色 / 深色）。
 
 相册导入的视频只分析前 15 秒；相机录制的临时文件在分析完成、取消或出错后会删除。导入的相册视频不会被复制或保存。
 
@@ -75,7 +82,7 @@
 - 画面分析只取前 15 秒、每秒 8 帧；声音只取前 15 秒。
 - 没有物种分类器。人说话、音乐或其他宠物叫声也可能被当成“叫声”切进来。
 - 规则类别会有重叠，判断有任意性。它不适合做医疗、行为诊断或任何安全决策。
-- 1.0.0 的真机相机、OpenCV 原生库加载、MediaCodec 解码和完整录制链路尚未在真机上验证；JVM 单测、Paparazzi 截图回归、release 构建与签名检查已通过。验证记录会补到 [docs/method.md](docs/method.md) 或后续 release 说明里。
+- 截至 1.0.1，真机相机、OpenCV 原生库加载、MediaCodec 解码和完整录制链路仍未在真机上验证；JVM 单测、Paparazzi 截图回归、release 构建与签名检查已通过。验证记录会补到 [docs/method.md](docs/method.md) 或后续 release 说明里。
 
 ## 构建
 
@@ -111,7 +118,7 @@ app/src/main/java/com/meowlingo/app/
 │   ├── VideoAnalyzer.kt
 │   ├── Interpreter.kt
 │   └── AnalysisPipeline.kt
-└── ui/              # 拍摄、分析进度、结果页和 HUD 组件
+└── ui/              # 拍摄、分析进度、结果页、关于页、主题与猫动画
 app/src/main/assets/catface_extended.xml
 app/src/test/        # 单测、合成演示数据、Paparazzi 截图
 docs/method.md       # 特征、权重、验证状态

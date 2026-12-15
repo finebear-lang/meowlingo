@@ -1,6 +1,8 @@
 # 方法与验证记录
 
-这份文档说明 1.0.0 实际怎么算，方便使用者质疑和复查。它不是科学论文，也不为“翻译准确性”背书。
+这份文档说明 1.0.1 实际怎么算，方便使用者质疑和复查。它不是科学论文，也不为“翻译准确性”背书。
+
+1.0.1 只改了应用图标、浅色/深色主题和「关于」页；下面第 1–3 节的声音、画面和规则解读与 1.0.0 相同。
 
 ## 1. 声音
 
@@ -73,13 +75,13 @@
 截至 2026-12-15：
 
 - ✅ `./gradlew :app:testDebugUnitTest`：9 个纯逻辑单测通过，包含合成叫声切分/基频/频谱、FFT 往返、解读优先级和证据分。
-- ✅ `./gradlew :app:recordPaparazziDebug` / `verifyPaparazziDebug`：6 个 Paparazzi 截图用例生成快照并与快照一致。
-- ✅ `./gradlew :app:assembleRelease`：R8 混淆、资源压缩；APK 44,652,634 字节，SHA-256 `9d4bcad1f3fa228e8e12e5bfdf1d1f0dedaac61f3d49c8dcfdddfe0027e01bbb`。
+- ✅ `./gradlew :app:recordPaparazziDebug` / `verifyPaparazziDebug`：12 个 Paparazzi 截图用例（`ScreenshotTest` 11、`TallScreenshotTest` 1）生成快照并与快照一致，覆盖深/浅主题、关于页和猫动画帧。
+- ✅ `./gradlew :app:assembleRelease`：R8 混淆、资源压缩；APK 44,838,179 字节，SHA-256 `c6d0ee9d56bdf48272d82061153d5f83d48876483d8457b8d9173b77e459753b`。
 - ✅ `apksigner verify`：APK Signature Scheme v2，证书 SHA-256 `6b1de29ab03013c5ea6e1641fd0e498aec5acfb3159f9ab22f9112e7222e6b5f`。
 - ✅ `zipalign -c -P 16 -v 4`：通过；arm64 OpenCV 库 ELF LOAD 段 `p_align = 0x4000`（16 KB）。
 - ✅ `aapt2 dump permissions`：`CAMERA`、`RECORD_AUDIO`、`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`；没有 `INTERNET`。
 - ✅ 参考视频抽帧离线验证：用 OpenCV 4.10（Python）加载同一个 `catface_extended.xml`、同样的均衡化与 `minNeighbors`/`minSize` 参数，在参考视频前 17 帧中命中 15 帧。
-- ⏳ 真机验证未做：相机绑定、CameraX 录制、OpenCV 原生库加载、MediaCodec 音频解码和完整导出/删除链路需要在手机上跑一次。这也是 1.0.0 最重要的未闭环。
+- ⏳ 真机验证未做：相机绑定、CameraX 录制、OpenCV 原生库加载、MediaCodec 音频解码和完整导出/删除链路需要在手机上跑一次。这也是 1.0.1 最重要的未闭环。
 
 ## 5. 设计上刻意没做的
 
